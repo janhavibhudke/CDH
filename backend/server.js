@@ -165,6 +165,15 @@ app.get("/workers", async (req, res) => {
     res.status(500).json({ error: "❌ Could not fetch workers." });
   }
 });
+const path = require("path");
+
+// Serve frontend (static files)
+app.use(express.static(path.join(__dirname, "../frontend")));
+
+// Catch-all to serve index.html for unknown routes (SPA support)
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "../frontend/index.html"));
+});
 
 
   //  START SERVER
