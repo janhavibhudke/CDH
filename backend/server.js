@@ -4,7 +4,7 @@ const cors = require("cors");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
-const JWT_SECRET = "yourSecretKey"; // ⚠️ put in .env for production
+const JWT_SECRET = "yourSecretKey"; 
 
 const app = express();
 app.use(cors());
@@ -177,5 +177,6 @@ app.get("*", (req, res) => {
 
 
   //  START SERVER
-const PORT = 5000;
+//  START SERVER
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`🚀 Server running at http://localhost:${PORT}`));
