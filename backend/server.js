@@ -66,39 +66,40 @@ function authMiddleware(req, res, next) {
 //Signup
 app.post("/signup", async (req, res) => {
   try {
+    console.log("📩 Signup request body:", req.body);
+
     const { phone, email, password } = req.body;
 
-    // phone & password required, email optional
     if (!phone || !password) {
+      console.log("⚠️ Missing phone or password");
       return res.json({ success: false, message: "Phone and password required" });
     }
 
-    // Check if phone already exists
     const existingPhone = await User.findOne({ phone });
     if (existingPhone) {
+      console.log("⚠️ Phone already registered:", phone);
       return res.json({ success: false, message: "Phone already registered" });
     }
 
-    // Check if email exists ONLY if provided
     if (email) {
       const existingEmail = await User.findOne({ email });
       if (existingEmail) {
+        console.log("⚠️ Email already registered:", email);
         return res.json({ success: false, message: "Email already registered" });
       }
     }
 
-    // Hash password & save
     const hashedPwd = await bcrypt.hash(password, 10);
     const user = new User({ phone, email: email || null, password: hashedPwd });
     await user.save();
 
+    console.log("✅ User registered successfully:", phone);
     res.json({ success: true, message: "User registered successfully" });
   } catch (err) {
-    console.error("❌ Signup Error:", err);
-    res.status(500).json({ success: false, message: "Server error" });
+    console.error("❌ Signup Error:", err.message, err.stack);
+    res.status(500).json({ success: false, message: "Server error", error: err.message });
   }
 });
-
 
 // Login
 app.post("/login", async (req, res) => {
