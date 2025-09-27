@@ -1,0 +1,172 @@
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+
+const JWT_SECRET = "yourSecretKey"; // ⚠️ put in .env for production
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+// 1) Connect to MongoDB
+mongoose.connect(
+  "mongodb+srv://janhavi:imzuUIUk0P4SJ3DL@cluster0.a34dviv.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0",
+  {
+    useNewUrlParser: true,
+    useUnifiedTopology: true,
+  }
+)
+.then(() => console.log("✅ MongoDB Atlas Connected"))
+.catch(err => console.error("❌ MongoDB Atlas Error:", err));
+
+/* 
+   MODELS
+*/
+const UserSchema = new mongoose.Schema({
+  phone: { type: String, required: true, unique: true },
+  email: { type: String, required: false, unique: true, sparse: true }, // ✅ optional + sparse
+  password: { type: String, required: true }
+});
+const User = mongoose.model("User", UserSchema);
+
+const WorkerSchema = new mongoose.Schema({
+  name: String,
+  phone: String,
+  email: String,
+  address: String,
+  city: String,
+  pincode: String,
+  category: String,
+  gender: String,
+  experience: Number,
+  availability: String,
+  aadhaar: String,
+  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" } 
+});
+const Worker = mongoose.model("Worker", WorkerSchema);
+
+/* 
+   AUTH MIDDLEWARE
+ */
+function authMiddleware(req, res, next) {
+  const token = req.headers["authorization"]?.split(" ")[1];
+  if (!token) return res.status(401).json({ success: false, message: "No token provided" });
+
+  jwt.verify(token, JWT_SECRET, (err, decoded) => {
+    if (err) return res.status(403).json({ success: false, message: "Invalid token" });
+    req.userId = decoded.id;
+    next();
+  });
+}
+
+// Routes
+
+//Signup
+app.post("/signup", async (req, res) => {
+  try {
+    const { phone, email, password } = req.body;
+
+    // phone & password required, email optional
+    if (!phone || !password) {
+      return res.json({ success: false, message: "Phone and password required" });
+    }
+
+    // Check if phone already exists
+    const existingPhone = await User.findOne({ phone });
+    if (existingPhone) {
+      return res.json({ success: false, message: "Phone already registered" });
+    }
+
+    // Check if email exists ONLY if provided
+    if (email) {
+      const existingEmail = await User.findOne({ email });
+      if (existingEmail) {
+        return res.json({ success: false, message: "Email already registered" });
+      }
+    }
+
+    // Hash password & save
+    const hashedPwd = await bcrypt.hash(password, 10);
+    const user = new User({ phone, email: email || null, password: hashedPwd });
+    await user.save();
+
+    res.json({ success: true, message: "User registered successfully" });
+  } catch (err) {
+    console.error("❌ Signup Error:", err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+
+// Login
+app.post("/login", async (req, res) => {
+  try {
+    const { phone, password } = req.body;
+    const user = await User.findOne({ phone });
+    if (!user) return res.json({ success: false, message: "User not found" });
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) return res.json({ success: false, message: "Invalid password" });
+
+    const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: "1h" });
+    res.json({ success: true, token });
+  } catch (err) {
+    console.error("❌ Login Error:", err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+app.post("/add-worker", authMiddleware, async (req, res) => {
+  try {
+    const { aadhaar } = req.body;
+
+    const existing = await Worker.findOne({ aadhaar });
+    if (existing) {
+      return res.status(400).json({ error: "⚠️ Aadhaar number already registered." });
+    }
+
+    const worker = new Worker({
+      ...req.body,
+      createdBy: req.userId
+    });
+    await worker.save();
+
+    res.json({ message: "✅ Worker registered successfully." });
+  } catch (err) {
+    console.error("❌ Add Worker Error:", err);
+    res.status(500).json({ error: "❌ Server error." });
+  }
+});
+
+app.post("/find-worker", authMiddleware, async (req, res) => {
+  try {
+    const { location, category, gender } = req.body;
+    const query = {};
+    if (location) query.city = location;
+    if (category) query.category = category;
+    if (gender && gender !== "any") query.gender = gender;
+
+    const workers = await Worker.find(query).populate("createdBy", "phone email");
+    res.json(workers);
+  } catch (err) {
+    console.error("❌ Find Worker Error:", err);
+    res.status(400).json({ error: err.message });
+  }
+});
+
+//  Get All Workers 
+app.get("/workers", async (req, res) => {
+  try {
+    const workers = await Worker.find().populate("createdBy", "phone email");
+    res.json(workers);
+  } catch (err) {
+    res.status(500).json({ error: "❌ Could not fetch workers." });
+  }
+});
+
+
+  //  START SERVER
+const PORT = 5000;
+app.listen(PORT, () => console.log(`🚀 Server running at http://localhost:${PORT}`));
