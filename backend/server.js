@@ -103,7 +103,13 @@ app.post("/signup", async (req, res) => {
 // Login
 app.post("/login", async (req, res) => {
   try {
+    console.log("📩 Login request body:", req.body); // 👈 debug log
+
     const { phone, password } = req.body;
+    if (!phone || !password) {
+      return res.json({ success: false, message: "Phone and password required" });
+    }
+
     const user = await User.findOne({ phone });
     if (!user) return res.json({ success: false, message: "User not found" });
 
@@ -113,7 +119,7 @@ app.post("/login", async (req, res) => {
     const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: "1h" });
     res.json({ success: true, token });
   } catch (err) {
-    console.error("❌ Login Error:", err);
+    console.error("❌ Login Error:", err.message, err.stack); // 👈 log full details
     res.status(500).json({ success: false, message: "Server error" });
   }
 });
