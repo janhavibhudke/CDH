@@ -13,50 +13,63 @@
   <header class="site-header">
     <div class="header-inner">
       <div class="brand">
-        <img src="https://cdn-icons-png.flaticon.com/512/1995/1995574.png" alt="workers" class="brand-img">
-        <h1 class="brand-title">🌟 Aapka Kaam Aapki Pehchhan</h1>
+        <img src="L2.jpeg" alt="workers" class="brand-img">
+        <h1 class="brand-title">Aapka Kaam Aapki Pehchhan</h1>
       </div>
 
       <div class="right-controls">
         <div class="lang-wrap">
           <select id="langSelect" aria-label="Language selector"></select>
         </div>
+        
       </div>
+        <button id="adminBtn" >Admin</button>
+
     </div>
   </header>
 
-  <nav class="main-nav">
+<nav class="main-nav" id="mainNav" style="display:none;">
+
     <button class="nav-btn nav-add" onclick="showSection('home')"><i class="fa-solid fa-house"></i> <span data-key="home">Home</span></button>
-    <button class="nav-btn nav-add" onclick="showSection('addWorker')"><i class="fa-solid fa-user-plus"></i> <span data-key="addWorker">Add Worker</span></button>
+    <button class="nav-btn nav-add" onclick="showSection('addWorker')"><i class="fa-solid fa-user-plus"></i> <span data-key="addWorker">Join As Worker</span></button>
     <button class="nav-btn nav-find" onclick="showSection('findWorker')"><i class="fa-solid fa-magnifying-glass"></i> <span data-key="findWorker">Find Worker</span></button>
     <button class="nav-btn nav-login" onclick="showSection('login')"><i class="fa-solid fa-right-to-bracket"></i> <span data-key="login">Sign Up</span></button>
-    <button class="nav-btn nav-help" onclick="showSection('help')"><i class="fa-solid fa-circle-question"></i> <span data-key="help">Help</span></button>
-    <button class="nav-btn nav-logout" onclick="logoutUser()">
-      <i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span>
+    <button class="nav-btn nav-logout">
+      <i class="fa-solid fa-right-from-bracket"></i> <span data-key="login">Logout
+      </span>
      </button>
-
   </nav>
+<main class="main" id="mainContent" style="display:none;">
 
-  <main class="main">
     <!-- HOME -->
-    <section id="home" class="section active">
-      <div class="hero">
-        <div class="hero-text">
+ <!-- LANDING PAGE -->
+  <section id="landing" class="section active">
+    <div style="text-align:center; padding:60px;" class="DF">
+      <h1 id="#head1"> हर काम की अपनी पहचान होती है</h1><br>
+      <p id="landinfo" >Find trusted local workers or showcase your skill — no degrees, just talent.</p>
+      <button class="btn primary" id = "getstarted" onclick="showSection('login')">Get Started</button>
+    </div>
+  </section>
+
+
+    <section id="home" class="section">
+      <div class="hero ">
+        <div class="hero-text ">
           <h2 class="hero-heading">Find trusted workers near you</h2>
           <p class="muted" data-key="intro">Choose a service, fill a few details and get trusted workers nearby — easy for everyone.</p>
 
           <div class="home-actions">
             <div class="card green" onclick="showSection('addWorker')">
               <div class="card-icon">👷</div>
-              <div class="card-title" data-key="addWorker">Add Worker</div>
+              <div class="card-title" data-key="addWorker">Join As Worker</div>
             </div>
             <div class="card blue" onclick="showSection('findWorker')">
               <div class="card-icon">🔍</div>
               <div class="card-title" data-key="findWorker">Find Worker</div>
             </div>
-            <div class="card orange" onclick="showSection('login')">
-              <div class="card-icon">🔑</div>
-              <div class="card-title" data-key="login">Login</div>
+            <div class="card orange" onclick="scrollToServices()">
+              <div class="card-icon">⚙️</div>
+              <div class="card-title" data-key="About">About</div>
             </div>
             <div class="card purple" onclick="showSection('help')">
               <div class="card-icon">❓</div>
@@ -79,7 +92,7 @@
     <!-- ADD WORKER -->
     <section id="addWorker" class="section">
       <div class="section-inner">
-        <h2><i class="fa-solid fa-user-plus"></i> <span data-key="addWorker">Add Worker</span></h2>
+        <h2><i class="fa-solid fa-user-plus"></i> <span data-key="addWorker">Join As Worker</span></h2>
 
         <form id="addForm" class="form-grid" enctype="multipart/form-data" novalidate>
           <!-- Left column -->
@@ -106,12 +119,14 @@
           <!-- Right column -->
           <div class="col">
           <label><i class="fa-solid fa-briefcase"></i> <span data-key="category">Category</span></label>
+          
           <select id="aw_category" required></select>
           <input id="aw_category_other" type="text" placeholder="Enter category" style="display:none; margin-top:5px;">
 
 
             <label><i class="fa-solid fa-venus-mars"></i> <span data-key="gender">Gender</span></label>
             <select id="aw_gender">
+              <option value="" disabled selected>Select gender</option>
               <option value="male" data-key="male">Male</option>
               <option value="female" data-key="female">Female</option>
               <option value="other" data-key="other">Other</option>
@@ -129,6 +144,8 @@
             
             <label><i class="fa-solid fa-camera"></i> <span data-key="aadhaarPhoto">Upload Aadhaar Photo</span></label>
             <input id="aw_aadhaar_photo" type="file" accept="image/*" capture="environment" required>
+            <img id="preview" style="max-width: 200px; display:none;" />
+
 
             <label><i class="fa-solid fa-image"></i> <span data-key="profilePhoto">Profile Photo (optional)</span></label>
             <input id="aw_profile_photo" type="file" accept="image/*" capture="environment">
@@ -162,6 +179,7 @@
 
             <label><i class="fa-solid fa-venus-mars"></i> <span data-key="genderPref">Gender Preference</span></label>
             <select id="fw_gender">
+              <option value="" disabled selected>Select gender</option>
               <option value="male" data-key="male">Male</option>
               <option value="female" data-key="female">Female</option>
               <option value="other" data-key="other">Other</option>
@@ -196,7 +214,7 @@
     <!-- LOGIN -->
     <section id="login" class="section">
       <div class="section-inner small">
-        <h2><i class="fa-solid fa-right-to-bracket"></i> <span data-key="login">Login</span></h2>
+        <h2><i class="fa-solid fa-right-to-bracket"></i> <span data-key="login1">Login</span></h2>
         <form id="loginForm" class="small-form" novalidate>
           <label><i class="fa-solid fa-phone"></i> <span data-key="phone">Phone</span></label>
           <input id="lg_phone" data-pl="phonePl" type="tel" required>
@@ -205,8 +223,8 @@
           <input id="lg_password" data-pl="passwordPl" type="password" required>
 
           <div class="controls">
-            <button type="submit" class="btn primary"><i class="fa-solid fa-right-to-bracket"></i> <span data-key="login">Login</span></button>
-            <button type="button" class="btn ghost" onclick="showSection('home')"><i class="fa-solid fa-arrow-left"></i> <span data-key="back">Back</span></button>
+            <button type="submit" class="btn primary"><i class="fa-solid fa-right-to-bracket"></i> <span data-key="login2">Login</span></button>
+            <button type="button" class="btn ghost" onclick="showSection('landing')"><i class="fa-solid fa-arrow-left"></i> <span data-key="back">Back</span></button>
           </div>
           <div id="loginMsg" class="form-msg" role="status" aria-live="polite"></div>
                     <!-- Dont have account  -->
@@ -239,7 +257,7 @@
 
       <div class="controls">
         <button type="submit" class="btn primary"><i class="fa-solid fa-user-plus"></i> <span data-key="signup">Signup</span></button>
-        <button type="button" class="btn ghost" onclick="showSection('home')"><i class="fa-solid fa-arrow-left"></i> <span data-key="back">Back</span></button>
+        <button type="button" class="btn ghost" onclick="showSection('landing')"><i class="fa-solid fa-arrow-left"></i> <span data-key="back">Back</span></button>
       </div>
       <div id="signupMsg" class="form-msg" role="status" aria-live="polite"></div>
 <!-- link -->
@@ -286,9 +304,94 @@
         </div>
       </div>
     </section>
-  </main>
+      <!-- ADMIN LOGIN -->
+<section id="adminLogin" class="section">
+  <div class="section-inner small">
+    <h2>Admin Login</h2>
+    <form id="adminLoginForm" class="small-form" novalidate>
+      <label>Username</label>
+      <input id="adminUser" type="text" required>
 
-  <footer class="site-footer">
+      <label>Password</label>
+      <input id="adminPass" type="password" required>
+
+      <div class="controls">
+        <button type="submit" class="btn primary">Login</button>
+        <button type="button" class="btn ghost" onclick="showSection('landing')">Back</button>
+      </div>
+      <div id="adminLoginMsg" class="form-msg"></div>
+    </form>
+  </div>
+</section>
+<!-- ADMIN DASHBOARD -->
+<section id="adminDashboard" class="section">
+  <div class="section-inner">
+    <h2>Admin Dashboard</h2>
+    <p>Welcome, Admin! Manage all workers here.</p>
+    <div class="admin-search">
+  <input type="text" id="adminSearchInput" placeholder="Search workers..." />
+</div>
+
+<table id="adminWorkersTable">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Category</th>
+      <th>City</th>
+      <th>Phone</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody id="adminWorkersTbody">
+    <!-- Workers rows will be injected here -->
+  </tbody>
+</table>
+    <button class="btn ghost adminLog" onclick="logoutAdmin()">Logout</button>
+  </div>
+</section>
+
+  </main>
+<div id="new-content"></div>
+  <script>
+    fetch("jk.html")
+      .then(res => res.text())
+      .then(html => {
+        document.getElementById("new-content").innerHTML = html; // 👈 append new.html content
+if (typeof applyTranslations === "function") applyTranslations(lang);
+
+      })
+      .catch(err => console.error("Error loading jk.html:", err));
+  </script>
+
+    <script src="translations.js"></script>
+  <script src="script.js"></script>
+  <script>
+const fileInput = document.getElementById('aw_aadhaar_photo');
+const preview = document.getElementById('preview');
+
+fileInput.addEventListener('change', function(){
+    const file = this.files[0];
+    if(file){
+        const reader = new FileReader();
+        reader.onload = function(e){
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+        }
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+<!-- Logout Modal -->
+<div id="logoutModal" class="modal" style="display:none;">
+  <div class="modal-content">
+    <p>✅ Do you want to log out.</p>
+    <div class="modal-buttons">
+      <button id="logoutOkBtn" class="btn primary">OK</button>
+      <button id="logoutCancelBtn" class="btn secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+<footer class="footer">
     <div> © 2025 Aapka Kaam Aapki Pehchaan</div>
     <div class="footer-right">
       <a href="tel:+919876543210" class="social"><i class="fa-solid fa-phone"></i></a>
@@ -296,7 +399,5 @@
       <a href="#" class="social"><i class="fa-brands fa-whatsapp"></i></a>
     </div>
   </footer>
-
-  <script src="script.js"></script>
 </body>
 </html>
