@@ -109,7 +109,7 @@ body {
   padding: 8px;
   width: 80%;
 }
-#su_email,#su_password{
+#su_name,#su_password{
   border: none;
   border-radius: 8px; 
   padding: 8px;
@@ -254,6 +254,11 @@ text-align: left;
 
 }
 
+#langSelect{
+
+margin-left: 450px;
+}
+
 #adminUser, #adminPass{
   border: 1px solid grey;
   border-radius: 8px; 
@@ -277,19 +282,21 @@ text-align: left;
   background: #0056b3;
 }
 
-#WorkersTable {
-  width: 100%;
-  border-collapse: collapse; /* optional, keeps borders tight */
-}
 
 #adminWorkersTable th,
 #adminWorkersTable td {
-  padding-right: 10px;
   text-align: left;
   border-bottom: 1px solid #ddd; /* optional, for row separation */
+  padding-left: 10px;
 }
 .admin-search {
   margin-bottom: 10px;
+}
+#adminWorkersTable {
+  width: 100%;
+  border-collapse: collapse; /* removes double borders */
+  border: 1px solid #ddd;    /* outer border */
+  min-width: 600px;   
 }
 #adminWorkersTable tr:hover {
   background-color: #f1f1f1;
@@ -309,10 +316,6 @@ text-align: left;
   width: 200px;
 }
 
-#langSelect{
-
-margin-left: 450px;
-}
 
 #adminBtn{
 background: #fff;
@@ -323,13 +326,40 @@ z-index: 1000;
 margin-right: -10px;
 }
 
-.form-msg {
-   opacity: 1;
-  transition: opacity 2s ease;
+#adminDashboard {
+  background: white;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;              /* was 100vw — leaves space for scrollbar */
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding-left: 30px;
+  margin-top: -30px;
+ height: auto;        /* allow natural height */
+  overflow: visible;          /* allows inner divs to scroll properly */
+}
+.table-container {
+  display: block;          /* important — enables scrolling */
+  max-height: 300px;       /* change this height as needed */
+  overflow-y: auto;        /* shows scrollbar when content exceeds height */
+  border: 1px solid #ddd;
+  border-radius: 4px;
 }
 
-.form-msg.fade-out {
+#adminWorkersTable th {
+  background: #f9f9f9;
+  position: sticky;
+  top: 0;                 /* fixes header inside scroll area */
+  z-index: 2;
+}
+
+.fade-out {
   opacity: 0;
+}
+#addFormMsg {
+  opacity: 1 !important;
+  transition: opacity 1.5s ease-in-out !important;
 }
 
 .footer{max-width:1100px;margin:18px auto;padding:12px;display:flex;justify-content:space-between;align-items:center;color:var(--muted)}

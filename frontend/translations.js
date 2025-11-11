@@ -11,7 +11,7 @@ const TRANSLATIONS = {
     category:"Category", gender:"Gender", experience:"Experience (years)", availability:"Availability",
     aadhaarNo:"Aadhaar Number", aadhaarPhoto:"Upload Aadhaar Photo", profilePhoto:"Profile Photo (optional)",
     submit:"Submit", back:"Back", any:"Any", male:"Male", female:"Female",
-    namePl:"Enter full name", phonePl:"Enter 10-digit phone", emailPl:"Enter email", addressPl:"Enter address",
+    namePl:"Enter name", phonePl:"Enter 10-digit phone", emailPl:"Enter email", addressPl:"Enter address",
     cityPl:"Enter city", pinPl:"Enter pincode", aadhaarPl:"Enter Aadhaar number", availPl:"e.g. 9am-5pm",
     locPl:"Enter city or pincode", contactPl:"Enter your contact number", needTimePl:"e.g. Tomorrow morning",
     selectCategory:"Select Category", location:"Location", search:"Search", searchResultsTitle:"Search results",
@@ -56,7 +56,6 @@ const TRANSLATIONS = {
   securityguard: "Security Guard",
   gardener: "Gardener",
   other: "Other",
-  
 
   },
   hi: {
@@ -95,8 +94,7 @@ const TRANSLATIONS = {
   siteworkerText: "निर्माण सामग्री और आपूर्ति को उतारना, ले जाना और व्यवस्थित करना।",
   maidText: "सफाई, खाना पकाना और सामान्य घरेलू सहायता सेवाएँ।",
   electricianText: "प्रमाणित पेशेवरों द्वारा वायरिंग, लाइटिंग इंस्टॉलेशन और विद्युत मरम्मत।",
-  carpenterText: "कस्टम बढ़ईगिरी, फर्नीचर मरम्मत और निर्माण सेवाएँ।"
-,
+  carpenterText: "कस्टम बढ़ईगिरी, फर्नीचर मरम्मत और निर्माण सेवाएँ।",
     invalidAadhaar: "⚠️ अमान्य आधार।",
     serverError: "❌ सर्वर त्रुटि।",
     noWorkers: "कोई मज़दूर नहीं मिला",
@@ -115,7 +113,6 @@ const TRANSLATIONS = {
   securityguard: "सुरक्षा गार्ड",
   gardener: "माली",
   other: "अन्य",
-
 
   },
 
@@ -162,6 +159,8 @@ maid: "मोलकरीण",
 securityguard: "सुरक्षा रक्षक",
 gardener: "माळी",
 other: "इतर",
+howItWorksTitle:"कसे काम करते ",
+  cookText: "औपचारिक प्रशिक्षणासह, अन्न तयार करण्याच्या सर्व पैलूंमध्ये प्रवीण आहे.",
 
   },
 

@@ -139,16 +139,19 @@ function escapeHtml(s){
 }
 
 // ========== Signup ==========
+// ========== Signup ==========
 const signupForm = document.getElementById('signupForm');
-if(signupForm){
-  signupForm.addEventListener('submit', async function(e){
+
+if (signupForm) {
+  signupForm.addEventListener('submit', async function (e) {
     e.preventDefault();
+
+    const name = document.getElementById('su_name').value.trim();
     const phone = document.getElementById('su_phone').value.trim();
-    const email = document.getElementById('su_email').value.trim();
     const pwd = document.getElementById('su_password').value;
 
-if(!isValidPhone(phone) || !pwd || (email && !isValidEmail(email)))
-  { document.getElementById('signupMsg').textContent =  t("signupError");
+    if (!name || !isValidPhone(phone) || !pwd) {
+      document.getElementById('signupMsg').textContent = t("signupError");
       document.getElementById('signupMsg').style.color = 'crimson';
       return;
     }
@@ -157,19 +160,27 @@ if(!isValidPhone(phone) || !pwd || (email && !isValidEmail(email)))
       const res = await fetch(`${backendURL}/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, email, password: pwd })
+        body: JSON.stringify({ name, phone, password: pwd })
       });
+
       const data = await res.json();
+
       document.getElementById('signupMsg').textContent = data.message || data.error;
       document.getElementById('signupMsg').style.color = data.success ? 'green' : 'crimson';
-      if(data.success){
-        setTimeout(()=> showSection('login'), 1200);
+
+      if (data.success) {
+        setTimeout(() => showSection('login'), 1200);
       }
     } catch (err) {
       document.getElementById('signupMsg').textContent = t("serverError");
       document.getElementById('signupMsg').style.color = 'crimson';
     }
   });
+}
+
+// Optional helper
+function isValidPhone(phone) {
+  return /^[0-9]{10}$/.test(phone); // basic 10-digit validation
 }
 
 // ========== Login ==========
@@ -194,8 +205,10 @@ if(loginForm){
         body: JSON.stringify({ phone, password: pwd })
       });
       const data = await res.json();
-     if(data.success && data.token){
+   if(data.success && data.token){
   localStorage.setItem("token", data.token);
+  if (data.name) localStorage.setItem("userName", data.name);
+
   document.getElementById('loginMsg').textContent = "✅ Login successful.";
   document.getElementById('loginMsg').style.color='green';
   updateAuthButtons();
@@ -327,23 +340,27 @@ try {
         });
         const data = await res.json();
 
-        if(data.error){
-            msg.textContent = data.error;
-            msg.style.color = 'crimson';
-        } else if(data.message){
-            // Show success message with fade-out
-            msg.textContent = data.message;
-            msg.style.color = 'green';
-            msg.classList.remove('fade-out');
-            void msg.offsetWidth;
-            setTimeout(() => { msg.classList.add('fade-out'); }, 4000);
-            setTimeout(() => { 
-                msg.textContent = ""; 
-                msg.classList.remove('fade-out'); 
-                msg.style.opacity='1'; 
-                addForm.reset(); 
-            }, 6000);
-        }
+     if(data.error){
+    msg.textContent = data.error;
+    msg.style.color = 'crimson';
+}  else if (data.message) {
+    msg.textContent = data.message;
+    msg.style.color = "green";
+    msg.style.opacity = "1";  // Show clearly
+
+    // ⏳ Keep message visible for 4 seconds
+    setTimeout(() => {
+        msg.style.opacity = "0";  // Fade out slowly
+    }, 4500);
+
+    // ✅ After fade, clear message and reset form
+    setTimeout(() => {
+        msg.textContent = "";
+        msg.style.opacity = "1";
+        addForm.reset();
+    }, 6000);
+}
+
     } catch(err){
         msg.textContent = "❌ Server error.";
         msg.style.color = 'crimson';
@@ -465,6 +482,7 @@ async function updateAuthButtons() {
     loginBtn.style.display = "inline-flex";
     logoutBtn.style.display = "none";
   }
+  updateGreeting(); 
 }
 
 
@@ -568,6 +586,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if(modal) modal.style.display = "none";
 
       localStorage.removeItem("token");
+      localStorage.removeItem("userName");
+updateGreeting();
+
       updateAuthButtons();
       clearForms();
       showLandingPage();
@@ -707,6 +728,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const nav = document.getElementById("new-content");
       if(nav) nav.style.display = "none";
 
+// const nav1 = document.getElementById("langSelect");
+// if(nav1) nav1.style.display="none";
+
+// const nav2 = document.getElementById("adminBtn");
+// if(nav2) nav2.style.display="none";
+
     });
   }
 });
@@ -787,10 +814,18 @@ async function deleteWorker(id) {
 function logoutAdmin() {
   localStorage.removeItem("isAdmin");
   // Show the nav again
-  const nav = document.getElementById("mainNav");
-  if(nav) nav.style.display = "flex";
+  // const nav = document.getElementById("mainNav");
+  // if(nav) nav.style.display = "flex";
 
   showSection("landing");
+  
 }
 
 
+function updateGreeting() {
+  const name = localStorage.getItem("userName");
+  const greeting = document.getElementById("userGreeting");
+  if (greeting) {
+    greeting.textContent = name ? `Hi, ${name} ` : "";
+  }
+}

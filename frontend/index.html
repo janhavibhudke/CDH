@@ -29,15 +29,14 @@
   </header>
 
 <nav class="main-nav" id="mainNav" style="display:none;">
-
     <button class="nav-btn nav-add" onclick="showSection('home')"><i class="fa-solid fa-house"></i> <span data-key="home">Home</span></button>
     <button class="nav-btn nav-add" onclick="showSection('addWorker')"><i class="fa-solid fa-user-plus"></i> <span data-key="addWorker">Join As Worker</span></button>
     <button class="nav-btn nav-find" onclick="showSection('findWorker')"><i class="fa-solid fa-magnifying-glass"></i> <span data-key="findWorker">Find Worker</span></button>
     <button class="nav-btn nav-login" onclick="showSection('login')"><i class="fa-solid fa-right-to-bracket"></i> <span data-key="login">Sign Up</span></button>
-    <button class="nav-btn nav-logout">
-      <i class="fa-solid fa-right-from-bracket"></i> <span data-key="login">Logout
-      </span>
-     </button>
+    <button class="nav-btn nav-logout" id="logoutBtn">
+  <span id="userGreeting"></span>
+</button>
+
   </nav>
 <main class="main" id="mainContent" style="display:none;">
 
@@ -246,12 +245,13 @@
   <div class="section-inner small">
     <h2><i class="fa-solid fa-user-plus"></i> <span data-key="signup">Signup</span></h2>
     <form id="signupForm" class="small-form" novalidate>
+      <label><i class="fa-solid fa-user"></i> <span data-key="name">Name</span></label>
+    <input id="su_name" data-pl="namePl" type="text" required >
+
       <label><i class="fa-solid fa-phone"></i> <span data-key="phone">Phone</span></label>
       <input id="su_phone" data-pl="phonePl" type="tel" required>
 
-      <label><i class="fa-solid fa-envelope"></i> <span data-key="email">Email</span></label>
-      <input id="su_email" data-pl="emailPl" type="email" >
-
+    
       <label><i class="fa-solid fa-lock"></i> <span data-key="password">Password</span></label>
       <input id="su_password" data-pl="passwordPl" type="password" required>
 
@@ -325,43 +325,48 @@
 </section>
 <!-- ADMIN DASHBOARD -->
 <section id="adminDashboard" class="section">
-  <div class="section-inner">
+  <div class="section-inner ">
     <h2>Admin Dashboard</h2>
     <p>Welcome, Admin! Manage all workers here.</p>
-    <div class="admin-search">
+    <div class="admin-search ">
   <input type="text" id="adminSearchInput" placeholder="Search workers..." />
 </div>
 
-<table id="adminWorkersTable">
-  <thead>
-    <tr>
-      <th>Name</th>
-      <th>Category</th>
-      <th>City</th>
-      <th>Phone</th>
-      <th>Action</th>
-    </tr>
-  </thead>
-  <tbody id="adminWorkersTbody">
-    <!-- Workers rows will be injected here -->
-  </tbody>
-</table>
+<div class="table-container">
+  <table id="adminWorkersTable">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Category</th>
+        <th>City</th>
+        <th>Phone</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="adminWorkersTbody">
+      <!-- Workers rows will be injected here -->
+       
+    </tbody>
+  </table>
+</div>
     <button class="btn ghost adminLog" onclick="logoutAdmin()">Logout</button>
   </div>
 </section>
 
   </main>
 <div id="new-content"></div>
-  <script>
-    fetch("jk.html")
-      .then(res => res.text())
-      .then(html => {
-        document.getElementById("new-content").innerHTML = html; // 👈 append new.html content
-if (typeof applyTranslations === "function") applyTranslations(lang);
+<script>
+  fetch("jk.html")
+    .then(res => res.text())
+    .then(html => {
+      document.getElementById("new-content").innerHTML = html;
 
-      })
-      .catch(err => console.error("Error loading jk.html:", err));
-  </script>
+      const savedLang = localStorage.getItem("ak_lang") || "en";
+      if (typeof applyTranslations === "function") applyTranslations(savedLang);
+    })
+    .catch(err => console.error("Error loading jk.html:", err));
+</script>
+
 
     <script src="translations.js"></script>
   <script src="script.js"></script>

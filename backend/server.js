@@ -28,13 +28,13 @@ mongoose.connect(
 .catch(err => console.error("❌ MongoDB Atlas Error:", err));
 
 // ========== MODELS ==========
-const UserSchema = new mongoose.Schema({
+const userSchema = new mongoose.Schema({
+  name: { type: String, required: true },
   phone: { type: String, required: true, unique: true },
-  email: { type: String, required: false, sparse: true },
-  username: { type: String, required: false, unique: true },
-  password: { type: String, required: true },
+  password: { type: String, required: true }
 });
-const User = mongoose.model("User", UserSchema);
+
+const User = mongoose.model("User", userSchema);
 
 const WorkerSchema = new mongoose.Schema({
   name: String,
@@ -69,25 +69,24 @@ function authMiddleware(req, res, next) {
 // ========== ROUTES ==========
 
 // SIGNUP
+
 app.post("/signup", async (req, res) => {
   try {
-    const { phone, email, password } = req.body;
-    if (!phone || !password)
-      return res.json({ success: false, message: "Phone and password required" });
+    const { name, phone, password } = req.body;
+
+    if (!name || !phone || !password) {
+      return res.json({ success: false, message: "Name, phone, and password required" });
+    }
 
     const existingPhone = await User.findOne({ phone });
-    if (existingPhone)
+    if (existingPhone) {
       return res.json({ success: false, message: "Phone already registered" });
-
-    if (email && email.trim() !== "") {
-      const existingEmail = await User.findOne({ email });
-      if (existingEmail)
-        return res.json({ success: false, message: "Email already registered" });
     }
 
     const hashedPwd = await bcrypt.hash(password, 10);
-    const user = new User({ phone, email, password: hashedPwd });
+    const user = new User({ name, phone, password: hashedPwd });
     await user.save();
+
     res.json({ success: true, message: "User registered successfully" });
   } catch (err) {
     console.error("❌ Signup Error:", err);
@@ -112,7 +111,8 @@ app.post("/login", async (req, res) => {
     if (!isMatch) return res.json({ success: false, message: "Invalid password" });
 
     const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: "1h" });
-    res.json({ success: true, token });
+res.json({ success: true, token, name: user.name });
+
   } catch (err) {
     console.error("❌ Login Error:", err);
     res.status(500).json({ success: false, message: "Server error" });
